@@ -1397,6 +1397,24 @@ namespace lml {
         return Quat<T>(c.x / d, c.y / d, c.z / d, c.w / d);
     }
 
+    // Identity for a zero quaternion
+    template <typename T>
+    LML_QUALIFIER LML_INLINE Quat<T> normalize(const Quat<T>& q) {
+        T len = sqrt(dot(q, q));
+        if (len <= static_cast<T>(0))
+            return Quat<T>();
+        return Quat<T>(q.x / len, q.y / len, q.z / len, q.w / len);
+    }
+
+    // Normalized linear interpolation along the shorter arc, cheaper than slerp and close to it
+    // for nearby rotations
+    template <typename T>
+    LML_QUALIFIER LML_INLINE Quat<T> nlerp(const Quat<T>& a, const Quat<T>& b, T t) {
+        T sign = dot(a, b) < static_cast<T>(0) ? static_cast<T>(-1) : static_cast<T>(1);
+        return normalize(Quat<T>(a.x + (b.x * sign - a.x) * t, a.y + (b.y * sign - a.y) * t,
+                                 a.z + (b.z * sign - a.z) * t, a.w + (b.w * sign - a.w) * t));
+    }
+
     template <typename T>
     LML_QUALIFIER LML_INLINE Vec<T, 3> operator*(const Quat<T>& q, const Vec<T, 3>& v) {
         Vec<T, 3> qv(q.x, q.y, q.z);
